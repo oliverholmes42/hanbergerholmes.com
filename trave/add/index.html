@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Join me on Trave</title>
+  <meta name="description" content="You've been invited to be friends on Trave, the game backlog app.">
+  <meta property="og:title" content="Join me on Trave">
+  <meta property="og:description" content="Tap to add me as a friend and see what I'm playing.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e0e10">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #0e0e10;
+      color: #f4f4f5;
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main { width: 100%; max-width: 360px; text-align: center; }
+    h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.2; }
+    p { margin: 0; color: #a1a1aa; }
+    .open {
+      display: block;
+      margin: 28px 0 0;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .open:active { opacity: 0.85; }
+    .code-box { margin-top: 28px; padding: 16px; border-radius: 14px; background: #18181b; }
+    .code-label { font-size: 13px; }
+    .code { margin-top: 4px; font-size: 24px; font-weight: 700; letter-spacing: 4px; color: #f4f4f5; }
+    .stores { margin-top: 28px; font-size: 14px; }
+    .stores a { color: #93b4f8; text-decoration: none; margin: 0 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Join me on Trave</h1>
+    <p id="lead">Add me as a friend to see what I'm playing, compare tier lists and swap recommendations.</p>
+
+    <a id="open" class="open hidden" href="#">Open in Trave</a>
+
+    <div id="code-box" class="code-box hidden">
+      <div class="code-label"><p>Or add me in Trave › Friends with this code</p></div>
+      <div id="code" class="code"></div>
+    </div>
+
+    <div class="stores">
+      <p>Don't have Trave yet?</p>
+      <p style="margin-top:6px">
+        <a href="https://apps.apple.com/app/id6829023744">App Store</a>
+        <a href="https://play.google.com/store/apps/details?id=com.hanbergerholmes.trave">Google Play</a>
+      </p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      // Codes are letters and digits only; anything else means a broken link.
+      var raw = new URLSearchParams(location.search).get('code') || '';
+      var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length !== 8) {
+        document.getElementById('lead').textContent =
+          "This invite link looks incomplete. Ask your friend to share it again, or get their code.";
+        return;
+      }
+
+      var appLink = 'trave://add?code=' + code;
+      var isAndroid = /Android/i.test(navigator.userAgent);
+      // On Android an intent link falls back to the Play Store when the app isn't installed.
+      var href = isAndroid
+        ? 'intent://add?code=' + code + '#Intent;scheme=trave;package=com.hanbergerholmes.trave;end'
+        : appLink;
+
+      var open = document.getElementById('open');
+      open.href = href;
+      open.classList.remove('hidden');
+      document.getElementById('code').textContent = code;
+      document.getElementById('code-box').classList.remove('hidden');
+
+      // Android: try once straight away (it falls back to the Play Store). Not on iOS, where Safari shows
+      // an "invalid address" alert if Trave isn't installed; there the button does it.
+      if (isAndroid) setTimeout(function () { location.href = href; }, 300);
+    })();
+  </script>
+</body>
+</html>
