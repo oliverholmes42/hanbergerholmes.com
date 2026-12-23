@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "4SB7GM3WH4.com.hanbergerholmes.trave"
+        ],
+        "components": [
+          {
+            "/": "/trave/add"
+          },
+          {
+            "/": "/trave/add/"
+          }
+        ]
+      }
+    ]
+  }
+}

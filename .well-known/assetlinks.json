@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.hanbergerholmes.trave",
+      "sha256_cert_fingerprints": [
+        "CC:7F:6F:DA:D3:73:C9:84:51:41:29:90:4C:7A:94:9C:A4:90:D7:F3:DA:17:77:FA:FF:41:D5:EE:FB:9F:02:27"
+      ]
+    }
+  }
+]
