@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trave – Game backlog tracker and tier list</title>
 <meta name="description" content="Trave keeps track of the games you're playing, own and want to play. Rank what you finish from S to F and see what your friends are into.">
-<meta name="theme-color" content="#eeeff1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0e0e10">
 <link rel="canonical" href="https://hanbergerholmes.com/trave/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hanbergerholmes.com/trave/">
@@ -16,16 +15,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/trave/assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/trave/assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/trave/assets/trave.css">
+<link rel="stylesheet" href="/trave/assets/trave.css?v=4">
 <style>
   /* A game cover. The title scales with the cover's own width. */
   .g { position: relative; display: block; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 9%/7%; overflow: hidden; container-type: inline-size; background: var(--raised); color: #fff; }
   .g svg { display: block; width: 100%; height: 100%; }
-  .g b { position: absolute; inset: auto 0 0; padding: 0 6cqw 6cqw; font: 400 15cqw/1.1 Anton, Impact, sans-serif; text-align: left; }
+  .g b { position: absolute; inset: auto 0 0; padding: 0 6cqw 6cqw; font: 400 max(20cqw, 13px)/1.1 Anton, Impact, sans-serif; text-align: left; }
   .g[data-dark] b { color: #141518; }
 
   /* Hero */
-  .hero { overflow: clip; border-bottom: 1px solid var(--line-subtle); }
+  .hero { overflow: clip; }
   .top { display: flex; justify-content: space-between; align-items: center; padding-block: 20px; }
   .top a:last-child { padding-block: 10px; font-weight: 600; }
   .hero .cols { display: grid; gap: 40px; }
@@ -45,13 +44,13 @@
   .demo .g { cursor: pointer; touch-action: manipulation; }
   .queue .g[aria-pressed=true] { transform: translateY(-10px); box-shadow: 0 0 0 3px var(--accent); }
   .rows .g[aria-pressed=true] { box-shadow: 0 0 0 3px var(--accent); }
-  .panel { position: relative; margin-top: 58px; padding: 14px; border: 1px solid var(--line); border-radius: 24px; background: var(--canvas); }
+  .panel { position: relative; margin-top: 58px; padding: 14px; border: 1px solid var(--line); border-radius: 24px; }
   .ask { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 6px 8px; font-weight: 600; }
   .ask button { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent-text); font: inherit; cursor: pointer; }
   .rows { display: grid; gap: 4px; }
   .row { display: flex; min-height: 58px; border-radius: 12px; overflow: hidden; background: var(--surface); }
-  .row > button { flex: none; width: 44px; border: 0; background: var(--t); color: #fff; font: 900 18px/1 Archivo, sans-serif; cursor: pointer; }
-  .row:nth-child(3) > button { color: #09090b; }
+  .row > button { flex: none; width: 44px; border: 0; background: var(--t); color: #fff; font: 900 20px/1 Archivo, sans-serif; cursor: pointer; }
+  .row:nth-child(-n+5) > button { color: #09090b; } /* White is too faint on S to D. */
   .row > button:focus-visible { outline-offset: -5px; }
   .row > div { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; }
   .row .g { flex: none; width: 36px; border-radius: 5px; }
@@ -72,21 +71,20 @@
   .grid .g { border-radius: 12px; }
   .grid strong, .grid small { display: block; padding-inline: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .grid strong { margin-top: 6px; font-size: 14px; font-weight: 600; line-height: 1.4; }
-  .grid small { color: var(--fg-muted); font-size: 12.5px; line-height: 1.4; }
+  .grid small { color: var(--fg-muted); font-size: 13px; line-height: 1.4; }
   .rec .g::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); border-radius: inherit; }
   .rec small { color: var(--accent-text); font-weight: 600; letter-spacing: -.02em; margin-right: -9px; padding: 0; }
 
   /* Friends, with the app's Activity rows */
-  .friends, .never { background: var(--surface); }
   .friends .cols { display: grid; gap: 44px; align-items: center; }
   .friends .intro + p { margin-top: 18px; max-width: 56ch; color: var(--fg-muted); }
-  .feed { list-style: none; margin: 0; padding: 8px 0; border: 1px solid var(--line); border-radius: 24px; background: var(--canvas); }
+  .feed { list-style: none; margin: 0; padding: 8px 0; border-radius: 24px; }
   .feed li { display: flex; align-items: center; gap: 12px; padding: 12px 18px; line-height: 1.4; }
   .feed .who { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--raised); color: var(--fg-soft); font-weight: 700; }
   .feed span { flex: 1; }
   .feed strong { font-weight: 600; }
   .feed small { display: block; color: var(--fg-muted); font-size: 15px; }
-  .feed i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--t); color: #fff; font: 900 13px/1 Archivo, sans-serif; }
+  .feed i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--t); color: #09090b; font: 900 17px/1 Archivo, sans-serif; }
   .feed .g { flex: none; width: 42px; border-radius: 8px; } .feed .g b { display: none; }
 
   /* More */
@@ -94,10 +92,10 @@
   .more dt { font-size: 19px; font-weight: 700; line-height: 1.3; }
   .more dd { margin: 4px 0 0; max-width: 46ch; color: var(--fg-muted); }
 
-  /* One big row from the tier list */
-  .frow { display: flex; border-radius: 24px; overflow: hidden; background: var(--canvas); }
-  .frow > b { flex: none; display: grid; place-items: center; width: clamp(60px, 14vw, 170px); background: var(--f); color: #fff; font-size: clamp(34px, 8vw, 92px); font-weight: 900; line-height: 1; }
-  .frow > div { padding: clamp(28px, 5vw, 60px) clamp(20px, 5vw, 60px); }
+  /* One row of the tier list, as wide as the page */
+  .never { display: flex; padding: 0; }
+  .never > b { flex: none; display: grid; place-items: center; width: clamp(72px, 24vw, 340px); background: var(--f); color: #fff; font: 900 clamp(48px, 15vw, 200px)/1 Archivo, sans-serif; }
+  .never > div { padding: clamp(48px, 8vw, 104px) var(--gutter); }
 
   .end .get { margin-top: 26px; }
   .credit { font-size: 15px; margin-top: 44px; max-width: 70ch; color: var(--fg-muted); }
@@ -117,7 +115,7 @@
 </head>
 <body>
 
-<header class="hero">
+<header class="hero dark">
   <div class="wrap">
     <nav class="top" aria-label="Main">
       <a class="logo" href="/trave/" aria-label="Trave home"><svg viewBox="262 217 500 600" aria-hidden="true"><path d="M298 353 727 253" stroke="currentColor" stroke-width="60" stroke-linecap="round"/><path d="M478 347l68-16v447a34 34 0 0 1-68 0z" fill="currentColor"/></svg><span aria-hidden="true">rave</span></a>
@@ -144,7 +142,7 @@
           </div>
           <div class="bar"></div>
         </div>
-        <div class="panel">
+        <div class="panel dark">
           <div class="ask"><span id="ask" aria-live="polite">Your tier list</span><button id="reset" hidden>Start over</button></div>
           <div class="rows" id="rows">
             <div class="row" style="--t:var(--s)"><button aria-label="Tier S">S</button><div>
@@ -171,7 +169,7 @@
 </header>
 
 <main>
-<section>
+<section class="light">
   <div class="wrap">
     <h2>Know what you're playing next</h2>
     <p class="intro">A backlog is only useful if you can pick from it. Sort yours into three buckets, mark the games you own, and Trave highlights the ones that match what you rate highly.</p>
@@ -204,14 +202,14 @@
   </div>
 </section>
 
-<section class="friends">
+<section class="friends blue">
   <div class="wrap cols">
     <div>
       <h2>See what your friends really think</h2>
       <p class="intro">Send a link to add a friend. Then browse each other's tier lists, recommend games, and hear about it when someone starts, finishes or rates one.</p>
       <p>You choose whether friends see your tier list and your library, and you can keep any single game private. Which games you own is never shared.</p>
     </div>
-    <ul class="feed" aria-label="Example of friend activity">
+    <ul class="feed dark" aria-label="Example of friend activity">
       <li><div class="who" aria-hidden="true">M</div><span><strong>Maja</strong> rated <strong>Hades</strong><small>12m ago</small></span><i style="--t:var(--s)">S</i><div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#hades"/></svg></div></li>
       <li><div class="who" aria-hidden="true">E</div><span><strong>Elias</strong> started playing <strong>Subnautica</strong><small>2h ago</small></span><div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#subnautica"/></svg></div></li>
       <li><div class="who" aria-hidden="true">N</div><span><strong>Noor</strong> recommended <strong>Firewatch</strong> to you<small>1d ago</small></span><div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#firewatch"/></svg></div></li>
@@ -220,7 +218,7 @@
   </div>
 </section>
 
-<section class="more">
+<section class="more dark">
   <div class="wrap">
     <h2>Built for people with too many games</h2>
     <dl>
@@ -234,17 +232,15 @@
   </div>
 </section>
 
-<section class="never">
-  <div class="wrap"><div class="frow">
+<section class="never light">
   <b aria-hidden="true">F</b>
   <div>
     <h2>Ads, trackers and selling your data</h2>
     <p class="intro">Bottom tier, so Trave has none of them. The <a href="/trave/privacy/">privacy policy</a> lists what is stored and who can see it, and you can <a href="/trave/delete-account/">delete your account</a> from the app at any time.</p>
   </div>
-  </div></div>
 </section>
 
-<section class="end">
+<section class="end blue">
   <div class="wrap">
     <h2>Your backlog isn't getting any shorter</h2>
     <div class="get">
@@ -256,7 +252,7 @@
 </section>
 </main>
 
-<footer class="site-foot">
+<footer class="site-foot dark">
   <div class="wrap">
     <p>Made by Oliver Hanberger Holmes in Sweden</p>
     <a href="/trave/privacy/">Privacy policy</a>

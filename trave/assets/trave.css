@@ -2,22 +2,32 @@
 @font-face { font-family: Anton; src: url(anton.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Archivo; src: url(archivo.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 
-/* The app's own Light and Dark themes ("mist" and "mistborn" in src/theme/themes.ts), following the visitor's system. */
-:root {
-  color-scheme: light dark;
-  --canvas: #eeeff1; --surface: #fafafb; --raised: #e0e2e6; --line: #c4c7ce; --line-subtle: #dddfe3;
-  --fg: #141518; --fg-soft: #383a40; --fg-muted: #5c5f67;
+/*
+  Each section gets one ground, and everything in it takes its colours from these tokens.
+  The page looks the same whatever the visitor's system theme. Only the app's colours are used: its Dark
+  and Light themes (src/theme/themes.ts) and the Dark theme's accent blue. Tier colours belong to tiers only.
+*/
+:root, .light {
+  --canvas: #eeeff1; --surface: #fff; --raised: #e0e2e6; --line: #c4c7ce;
+  --fg: #0e0e10; --fg-soft: #2c2e33; --fg-muted: #4a4d55;
   --accent: #365278; --accent-text: #365278; --on-accent: #fff;
+}
+:root {
+  color-scheme: light;
   --s: #c9585c; --a: #cf7f4c; --b: #d3ad55; --c: #4e9577; --d: #4d86b0; --e: #7b69ad; --f: #66666e;
   --gutter: clamp(20px, 5vw, 64px);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #0e0e10; --surface: #18181b; --raised: #26262a; --line: #424248; --line-subtle: #26262a;
-    --fg: #e8eaee; --fg-soft: #c8cbd2; --fg-muted: #9a9da5;
-    --accent: #8ca8cc; --accent-text: #aac2e0; --on-accent: #0a0c10;
-  }
+.blue {
+  --canvas: #8ca8cc;
+  --fg: #0e0e10; --fg-soft: #0e0e10; --fg-muted: #26262a; --line: #0e0e10;
+  --accent: #0e0e10; --accent-text: #0e0e10; --on-accent: #fff;
 }
+.dark {
+  --canvas: #0e0e10; --surface: #1e1e22; --raised: #2e2e33; --line: #424248;
+  --fg: #f1f2f5; --fg-soft: #d5d8de; --fg-muted: #b3b6be;
+  --accent: #8ca8cc; --accent-text: #aac2e0; --on-accent: #0a0c10;
+}
+.blue, .dark, .light { background: var(--canvas); color: var(--fg); }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--canvas); }
 body { margin: 0; background: var(--canvas); color: var(--fg); font: 17px/1.55 Archivo, system-ui, sans-serif; overflow-x: clip; }
@@ -39,16 +49,16 @@ a { color: inherit; text-underline-offset: 3px; }
 .btn:hover { opacity: .9; }
 .btn:active { transform: scale(.98); opacity: .8; }
 
-.site-foot { border-top: 1px solid var(--line-subtle); color: var(--fg-muted); font-size: 15px; }
+.site-foot { color: var(--fg-muted); font-size: 15px; }
 .site-foot .wrap { display: flex; flex-wrap: wrap; gap: 4px 28px; padding-block: 28px; }
 .site-foot a { padding-block: 10px; }
 .site-foot p { padding-block: 10px; margin-right: auto; }
 
 /* Privacy policy and account deletion */
-.doc header { padding-top: 20px; }
+.doc header { padding-block: 20px 40px; }
 .doc header h1 { font-size: clamp(38px, 7vw, 60px); margin-top: 48px; }
 .doc header p { margin-top: 10px; color: var(--fg-muted); }
-.doc main { padding-block: 32px 88px; }
+.doc main { padding-block: 40px 88px; }
 .doc main > * { max-width: 68ch; }
 .doc main h2 { font-size: 22px; margin-top: 44px; }
 .doc main p, .doc main ul, .doc main ol { margin: 14px 0 0; }
