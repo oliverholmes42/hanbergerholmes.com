@@ -10,19 +10,20 @@
   <meta property="og:image" content="https://hanbergerholmes.com/trave/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#dcb452">
+  <meta name="theme-color" content="#eeeff1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/trave/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/trave/assets/trave.css">
   <style>
-    body { min-height: 100svh; display: flex; background: var(--gold); }
+    body { min-height: 100svh; display: flex; }
     main { width: 100%; max-width: 440px; margin: auto; padding: 32px 24px; }
     h1 { margin-top: 44px; font-size: clamp(52px, 16vw, 72px); line-height: 1.02; }
-    #lead { margin-top: 18px; font-size: 19px; line-height: 1.45; }
+    #lead { margin-top: 18px; font-size: 19px; line-height: 1.45; color: var(--fg-soft); }
     .open { display: flex; margin-top: 30px; font-size: 18px; }
-    .code-box { margin-top: 12px; padding: 18px 20px; border-radius: 14px; background: var(--ink); color: #fff; text-align: center; }
-    .code { margin-top: 4px; font: 38px/1.2 Anton, Impact, sans-serif; letter-spacing: 5px; margin-right: -5px; user-select: all; }
-    .stores { margin-top: 30px; padding-top: 20px; border-top: 2px solid; }
-    .stores a { display: inline-block; padding-block: 10px; font-weight: 650; }
+    .code-box { margin-top: 12px; padding: 18px 20px; border-radius: 16px; background: var(--surface); text-align: center; }
+    .code { margin-top: 4px; font-size: 30px; font-weight: 800; letter-spacing: 5px; margin-right: -5px; user-select: all; }
+    .stores { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--fg-muted); }
+    .stores a { display: inline-block; padding-block: 10px; font-weight: 600; color: var(--accent-text); }
     .hidden { display: none; }
   </style>
 </head>
