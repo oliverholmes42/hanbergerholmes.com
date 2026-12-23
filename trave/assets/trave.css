@@ -1,0 +1,59 @@
+/* Shared by every page under /trave/. Fonts are self-hosted so no visitor data goes to a font service. */
+@font-face { font-family: Anton; src: url(anton.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Archivo; src: url(archivo.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --ink: #0e0e10;
+  --panel: #18181b;
+  --raised: #26262a;
+  --mist: #eeeff1;
+  --gold: #dcb452;
+  --s: #c9585c; --a: #cf7f4c; --b: #d3ad55; --c: #4e9577; --d: #4d86b0; --e: #7b69ad; --f: #66666e;
+  --gutter: clamp(20px, 5vw, 64px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--mist); color: var(--ink); font: 17px/1.55 Archivo, system-ui, sans-serif; overflow-x: clip; }
+h1, h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: 1.08; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: var(--gutter); }
+
+/* The wordmark: the drawn T, then the rest set in Anton. */
+.logo { display: inline-flex; align-items: flex-end; text-decoration: none; font: 25px/1 Anton, Impact, sans-serif; }
+.logo svg { height: 46px; width: auto; margin-right: -11px; }
+.logo span { padding-bottom: 5px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 650; text-decoration: none; }
+.btn:hover { background: #2c2c31; }
+.btn:active { transform: scale(.98); }
+.btn.light { background: #fff; color: var(--ink); }
+.btn.light:hover { background: #dfe1e5; }
+
+.site-foot { background: var(--ink); color: #b9bcc4; font-size: 15px; }
+.site-foot .wrap { display: flex; flex-wrap: wrap; gap: 4px 28px; padding-block: 28px; }
+.site-foot a { padding-block: 10px; }
+.site-foot p { padding-block: 10px; margin-right: auto; }
+
+/* Privacy policy and account deletion */
+.doc header { background: var(--gold); padding-block: 22px 44px; }
+.doc header h1 { font-size: clamp(38px, 7vw, 64px); margin-top: 44px; }
+.doc header p { margin-top: 12px; }
+.doc main { padding-block: 40px 88px; }
+.doc main > * { max-width: 68ch; }
+.doc main h2 { font-size: 26px; margin-top: 48px; }
+.doc main h3 { font-size: 17px; margin: 24px 0 0; }
+.doc main p, .doc main ul, .doc main ol { margin: 14px 0 0; }
+.doc main ul, .doc main ol { padding-left: 22px; }
+.doc main li { margin: 8px 0; padding-left: 4px; }
+.doc main a { color: #365278; }
+.doc .short { background: #fff; border-radius: 18px; padding: 22px 26px 24px; }
+.doc .short h2 { margin: 0; }
+@media (prefers-color-scheme: dark) {
+  .doc { background: var(--ink); color: #e8eaee; }
+  .doc header { color: var(--ink); }
+  .doc main a { color: #aac2e0; }
+  .doc .short { background: var(--panel); }
+  .doc .site-foot { background: var(--panel); }
+}

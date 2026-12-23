@@ -3,47 +3,368 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trave – Game backlog tracker</title>
-<meta name="description" content="Trave is a simple library for the games you play, own and want to play.">
-<meta name="robots" content="index,follow">
+<title>Trave – Game backlog tracker and tier list</title>
+<meta name="description" content="Trave keeps track of the games you're playing, own and want to play. Rank what you finish from S to F and see what your friends are into.">
+<meta name="theme-color" content="#dcb452">
+<link rel="canonical" href="https://hanbergerholmes.com/trave/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hanbergerholmes.com/trave/">
+<meta property="og:title" content="Trave – Track what you play. Rank what you finish.">
+<meta property="og:description" content="A game backlog and tier list app for you and your friends.">
+<meta property="og:image" content="https://hanbergerholmes.com/trave/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/trave/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/trave/assets/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/trave/assets/trave.css">
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6; max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-  h1 { font-size: 2.2rem; margin: 0 0 .25rem; }
-  h2 { font-size: 1.2rem; margin-top: 2.2rem; }
-  .tagline { font-size: 1.1rem; opacity: .75; margin-top: 0; }
-  a { color: #3b82f6; }
-  ul { padding-left: 1.25rem; }
-  li { margin: .3rem 0; }
-  footer { margin-top: 3rem; font-size: .9rem; opacity: .7; }
+  /* A game cover. The title scales with the cover's own width. */
+  .g { position: relative; display: block; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 9%/7%; overflow: hidden; container-type: inline-size; background: var(--raised); color: #fff; }
+  .g svg { display: block; width: 100%; height: 100%; }
+  .g b { position: absolute; inset: auto 0 0; padding: 0 6cqw 6cqw; font: 400 15cqw/1.1 Anton, Impact, sans-serif; text-align: left; }
+  .g[data-dark] b { color: var(--ink); }
+
+  /* Hero */
+  .hero { background: var(--gold); overflow: clip; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding-block: 20px; }
+  .top a:last-child { padding-block: 10px; font-weight: 600; }
+  .hero .cols { display: grid; gap: 40px; }
+  .hero h1 { font-size: clamp(52px, 14.5vw, 108px); line-height: 1.02; max-width: 5.6em; }
+  .hero .lead { max-width: 34ch; margin-top: 22px; font-size: 20px; line-height: 1.45; }
+  .get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 30px; }
+  .get small { font-size: 15px; }
+
+  /* The demo is the logo's T: covers stand on the crossbar and the tier list hangs on the stem. */
+  .demo { --q: clamp(98px, 28vw, 136px); position: relative; padding-bottom: 44px; }
+  .demo::before { content: ""; position: absolute; left: 50%; top: calc(var(--q) + 13px); bottom: -40px; width: 44px; margin-left: -22px; background: var(--ink); }
+  .beam { position: relative; margin-inline: 4px; transform: rotate(-7deg); animation: tip .9s cubic-bezier(.3, 1.5, .5, 1) .25s backwards; }
+  @keyframes tip { from { transform: rotate(0); } }
+  .queue { display: flex; justify-content: center; align-items: flex-end; gap: 8px; height: var(--q); padding-inline: 20px; }
+  .queue .g { flex: 0 1 92px; }
+  .bar { height: 26px; border-radius: 13px; background: var(--ink); }
+  .demo .g { cursor: pointer; touch-action: manipulation; }
+  .queue .g[aria-pressed=true] { transform: translateY(-10px); box-shadow: 0 0 0 3px var(--ink); }
+  .rows .g[aria-pressed=true] { box-shadow: 0 0 0 3px #fff; }
+  .panel { position: relative; margin-top: 58px; padding: 14px; border-radius: 22px; background: var(--ink); color: #fff; }
+  .ask { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 6px 8px; font-weight: 600; }
+  .ask button { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: none; color: #aac2e0; font: inherit; cursor: pointer; }
+  .rows { display: grid; gap: 5px; }
+  .row { display: flex; min-height: 58px; border-radius: 12px; overflow: hidden; background: var(--raised); }
+  .row > button { flex: none; width: 46px; border: 0; background: var(--t); color: #fff; font: 22px/1 Anton, Impact, sans-serif; cursor: pointer; }
+  .row:nth-child(3) > button { color: var(--ink); }
+  .row > button:focus-visible { outline-offset: -5px; }
+  .row > div { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; }
+  .row .g { flex: none; width: 36px; border-radius: 5px; }
+  .row .g b { display: none; }
+  .placing .row { cursor: pointer; }
+  .placing .row:hover, .row.over { background: #3a3a41; }
+  .ghost { position: fixed; z-index: 9; margin: 0; pointer-events: none; transform: rotate(-4deg); }
+
+  /* Backlog */
+  section { padding-block: clamp(72px, 10vw, 128px); }
+  section h2 { font-size: clamp(38px, 6vw, 68px); max-width: 17ch; }
+  section .intro { max-width: 56ch; margin-top: 18px; font-size: 19px; }
+  .buckets { display: grid; gap: 40px; margin-top: 56px; }
+  .buckets h3 { margin: 18px 0 2px; font-size: 21px; }
+  .buckets p { max-width: 40ch; }
+  .shelf { display: flex; align-items: flex-end; gap: 10px; border-bottom: 12px solid var(--ink); }
+  .shelf .g { min-width: 0; border-radius: 8px 8px 0 0; }
+  .n .g { width: 120px; } .i .g { width: 88px; } .m .g { width: 60px; }
+
+  /* Friends */
+  .friends { background: var(--d); }
+  .friends .cols { display: grid; gap: 48px; align-items: center; }
+  .friends .intro + p { margin-top: 28px; padding-top: 20px; border-top: 2px solid; max-width: 56ch; }
+  .feed { list-style: none; margin: 0; padding: 10px 22px; border-radius: 22px; background: var(--ink); color: #fff; }
+  .feed li { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 16px; padding-block: 14px; }
+  .feed li + li { border-top: 1px solid var(--raised); }
+  .feed .g { border-radius: 6px; } .feed .g b { display: none; }
+  .feed small { display: block; color: #a9acb5; font-size: 15px; }
+  .feed i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--t); font: 20px/1 Anton, Impact, sans-serif; }
+
+  /* More */
+  .more dl { display: grid; gap: 34px 56px; margin: 52px 0 0; }
+  .more dt { font-size: 21px; font-weight: 700; line-height: 1.3; }
+  .more dd { margin: 6px 0 0; max-width: 46ch; }
+
+  /* F tier */
+  .never { padding: 0; background: var(--raised); color: #fff; display: flex; }
+  .never > b { flex: none; display: grid; place-items: center; width: clamp(76px, 24vw, 340px); background: var(--f); font: 400 clamp(76px, 20vw, 270px)/1 Anton, Impact, sans-serif; }
+  .never > div { padding: clamp(48px, 8vw, 104px) var(--gutter); }
+
+  .end { background: var(--gold); }
+  .end .get { margin-top: 32px; }
+  .credit { font-size: 15px; margin-top: 44px; max-width: 70ch; }
+
+  @media (min-width: 720px) {
+    .buckets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+    .shelf { height: 172px; padding-right: 20px; }
+    .buckets > div > :not(.shelf) { padding-right: 32px; }
+    .buckets > div:first-child .shelf { border-radius: 0 0 0 6px; }
+    .more dl { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 960px) {
+    .hero .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
+    .hero h1 { font-size: clamp(76px, 8.4vw, 118px); }
+    .pitch { padding-block: 64px 80px; align-self: center; }
+    .friends .cols { grid-template-columns: 1fr 1fr; gap: 80px; }
+    .more dl { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .beam { animation: none; } .btn:active { transform: none; } }
 </style>
 </head>
 <body>
-<h1>Trave</h1>
-<p class="tagline">Your game backlog, finally organised.</p>
 
-<p>Trave is a simple library for the games you play, own and want to play. Track what you're playing, sort your backlog, and rank everything you finish in an S–F tier list.</p>
+<header class="hero">
+  <div class="wrap">
+    <nav class="top" aria-label="Main">
+      <a class="logo" href="/trave/" aria-label="Trave home"><svg viewBox="262 217 500 600" aria-hidden="true"><path d="M298 353 727 253" stroke="currentColor" stroke-width="60" stroke-linecap="round"/><path d="M478 347l68-16v447a34 34 0 0 1-68 0z" fill="currentColor"/></svg><span aria-hidden="true">rave</span></a>
+      <a href="mailto:support@hanbergerholmes.com">Support</a>
+    </nav>
+    <div class="cols">
+      <div class="pitch">
+        <h1>Track what you play. Rank what you finish.</h1>
+        <p class="lead">Trave is a home for your game backlog, and a tier list for everything you've played.</p>
+        <div class="get">
+          <a class="btn" href="https://play.google.com/store/apps/details?id=com.hanbergerholmes.trave">Get it on Google Play</a>
+          <small>Not on the App Store yet.</small>
+        </div>
+      </div>
 
-<h2>What it does</h2>
-<ul>
-  <li>Playing, Backlog, Beaten and Abandoned sections, with a Paused marker</li>
-  <li>Backlog buckets: Next up, Interested and Maybe</li>
-  <li>Mark which games you own and filter your backlog to what you can start now</li>
-  <li>Rank finished games in an S–F tier list</li>
-  <li>Pick one favourite game for your profile</li>
-</ul>
+      <div class="demo" id="demo" role="group" aria-label="Try the tier list">
+        <div class="beam">
+          <div class="queue" id="queue">
+            <button class="g" data-n="Celeste"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#celeste"/></svg><b>Celeste</b></button>
+            <button class="g" data-n="Portal" data-dark><svg aria-hidden="true"><use href="/trave/assets/covers.svg#portal"/></svg><b>Portal</b></button>
+            <button class="g" data-n="Hades"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#hades"/></svg><b>Hades</b></button>
+            <button class="g" data-n="Journey"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#journey"/></svg><b>Journey</b></button>
+            <button class="g" data-n="Balatro"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#balatro"/></svg><b>Balatro</b></button>
+          </div>
+          <div class="bar"></div>
+        </div>
+        <div class="panel">
+          <div class="ask"><span id="ask" aria-live="polite">Your tier list</span><button id="reset" hidden>Start over</button></div>
+          <div class="rows" id="rows">
+            <div class="row" style="--t:var(--s)"><button aria-label="Tier S">S</button><div>
+              <button class="g" data-n="Outer Wilds"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#wilds"/></svg><b>Outer Wilds</b></button>
+              <button class="g" data-n="Tetris"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#tetris"/></svg><b>Tetris</b></button>
+            </div></div>
+            <div class="row" style="--t:var(--a)"><button aria-label="Tier A">A</button><div>
+              <button class="g" data-n="Hollow Knight"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#knight"/></svg><b>Hollow Knight</b></button>
+              <button class="g" data-n="Stardew Valley"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#stardew"/></svg><b>Stardew Valley</b></button>
+              <button class="g" data-n="Minecraft"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#minecraft"/></svg><b>Minecraft</b></button>
+            </div></div>
+            <div class="row" style="--t:var(--b)"><button aria-label="Tier B">B</button><div>
+              <button class="g" data-n="Pac-Man"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#pacman"/></svg><b>Pac-Man</b></button>
+            </div></div>
+            <div class="row" style="--t:var(--c)"><button aria-label="Tier C">C</button><div></div></div>
+            <div class="row" style="--t:var(--d)"><button aria-label="Tier D">D</button><div></div></div>
+            <div class="row" style="--t:var(--e)"><button aria-label="Tier E">E</button><div></div></div>
+            <div class="row" style="--t:var(--f)"><button aria-label="Tier F">F</button><div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
 
-<h2>Support</h2>
-<p>Questions, bug reports or feedback: <a href="mailto:support@hanbergerholmes.com">support@hanbergerholmes.com</a></p>
+<main>
+<section>
+  <div class="wrap">
+    <h2>Know what you're playing next</h2>
+    <p class="intro">A backlog is only useful if you can pick from it. Sort yours into three buckets, mark the games you own, and Trave highlights the ones that match what you rate highly.</p>
+    <div class="buckets">
+      <div class="n">
+        <div class="shelf">
+          <div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#elden"/></svg><b>Elden Ring</b></div>
+          <div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#subnautica"/></svg><b>Subnautica</b></div>
+        </div>
+        <h3>Next up</h3><p>The short list. When you finish something, start here.</p>
+      </div>
+      <div class="i">
+        <div class="shelf">
+          <div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#firewatch"/></svg><b>Firewatch</b></div>
+          <div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#knight"/></svg><b>Hollow Knight</b></div>
+          <div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#hades"/></svg><b>Hades</b></div>
+        </div>
+        <h3>Interested</h3><p>Games you mean to get to, just not this month.</p>
+      </div>
+      <div class="m">
+        <div class="shelf">
+          <div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#stardew"/></svg><b>Stardew Valley</b></div>
+          <div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#journey"/></svg><b>Journey</b></div>
+          <div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#balatro"/></svg><b>Balatro</b></div>
+          <div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#wilds"/></svg><b>Outer Wilds</b></div>
+        </div>
+        <h3>Maybe</h3><p>Someone recommended it once. No pressure.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-<h2>Your data</h2>
-<ul>
-  <li><a href="/trave/privacy/">Privacy Policy</a></li>
-  <li><a href="/trave/delete-account/">How to delete your account</a></li>
-</ul>
+<section class="friends">
+  <div class="wrap cols">
+    <div>
+      <h2>See what your friends really think</h2>
+      <p class="intro">Send a link to add a friend. Then browse each other's tier lists, recommend games, and hear about it when someone starts, finishes or rates one.</p>
+      <p>You choose whether friends see your tier list and your library, and you can keep any single game private. Which games you own is never shared.</p>
+    </div>
+    <ul class="feed" aria-label="Example of friend activity">
+      <li><div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#hades"/></svg></div><span>Maja rated Hades<small>12 minutes ago</small></span><i style="--t:var(--s)">S</i></li>
+      <li><div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#subnautica"/></svg></div><span>Elias started playing Subnautica<small>2 hours ago</small></span></li>
+      <li><div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#firewatch"/></svg></div><span>Noor recommended Firewatch to you<small>Yesterday</small></span></li>
+      <li><div class="g"><svg aria-hidden="true"><use href="/trave/assets/covers.svg#journey"/></svg></div><span>Elias rated Journey<small>Yesterday</small></span><i style="--t:var(--d)">D</i></li>
+    </ul>
+  </div>
+</section>
 
-<footer>
-  <p>Trave is made by Oliver Hanberger Holmes.</p>
+<section class="more">
+  <div class="wrap">
+    <h2>Built for people with too many games</h2>
+    <dl>
+      <div><dt>Import from Steam</dt><dd>Bring in your Steam library with playtime, and pick exactly which games to add.</dd></div>
+      <div><dt>Time to beat</dt><dd>See how long a game takes to finish, and to complete, before you commit.</dd></div>
+      <div><dt>Every game page</dt><dd>Trailers, screenshots, scores and similar games, next to your own notes.</dd></div>
+      <div><dt>Explore</dt><dd>Search by genre or studio, and see what's popular with your friends.</dd></div>
+      <div><dt>Your profile</dt><dd>Build a pixel-art avatar, add a banner from any game and pick one favourite.</dd></div>
+      <div><dt>Take it with you</dt><dd>Export your whole library as CSV or JSON whenever you like.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="never">
+  <b aria-hidden="true">F</b>
+  <div>
+    <h2>Ads, trackers and selling your data</h2>
+    <p class="intro">Bottom tier, so Trave has none of them. The <a href="/trave/privacy/">privacy policy</a> lists what is stored and who can see it, and you can <a href="/trave/delete-account/">delete your account</a> from the app at any time.</p>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap">
+    <h2>Your backlog isn't getting any shorter</h2>
+    <div class="get">
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.hanbergerholmes.trave">Get it on Google Play</a>
+      <small>Not on the App Store yet.</small>
+    </div>
+    <p class="credit">The covers on this page are our own drawings. In the app you'll see real cover art, from IGDB. Game titles belong to their owners, who have no connection to Trave.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Made by Oliver Hanberger Holmes in Sweden</p>
+    <a href="/trave/privacy/">Privacy policy</a>
+    <a href="/trave/delete-account/">Delete your account</a>
+    <a href="mailto:support@hanbergerholmes.com">support@hanbergerholmes.com</a>
+  </div>
 </footer>
+
+<script>
+(function () {
+  var demo = document.getElementById('demo'), queue = document.getElementById('queue'), rows = document.getElementById('rows');
+  var ask = document.getElementById('ask'), reset = document.getElementById('reset');
+  var calm = matchMedia('(prefers-reduced-motion: reduce)');
+  var games = [].slice.call(demo.querySelectorAll('.g'));
+  var homes = games.map(function (g) { return g.parentNode; });
+  var picked = null, dragged = false;
+
+  games.forEach(function (g) { g.setAttribute('aria-label', g.dataset.n); });
+
+  function pick(g) {
+    picked = g;
+    games.forEach(function (x) { x.setAttribute('aria-pressed', x === g); });
+    demo.classList.toggle('placing', !!g);
+    ask.textContent = g ? 'Where does ' + g.dataset.n + ' go? Pick a tier.' : 'All ranked. Tap any game to move it.';
+  }
+
+  function place(g, row) {
+    var from = g.getBoundingClientRect();
+    row.lastElementChild.appendChild(g);
+    reset.hidden = false;
+    pick(queue.firstElementChild);
+    if (calm.matches || !g.animate) return;
+    var to = g.getBoundingClientRect();
+    // The row clips its contents, so a copy makes the trip.
+    var c = ghost(g, to);
+    g.style.visibility = 'hidden';
+    c.animate([
+      { transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + from.width / to.width + ')' },
+      { transform: 'none' }
+    ], { duration: 320, easing: 'cubic-bezier(.3,.9,.3,1)' }).onfinish = function () { c.remove(); g.style.visibility = ''; };
+  }
+
+  function ghost(g, box) {
+    var c = g.cloneNode(true);
+    c.classList.add('ghost');
+    c.setAttribute('aria-hidden', 'true');
+    c.tabIndex = -1;
+    c.style.cssText = 'left:' + box.left + 'px;top:' + box.top + 'px;width:' + box.width + 'px;transform-origin:0 0';
+    document.body.appendChild(c);
+    return c;
+  }
+
+  demo.addEventListener('click', function (e) {
+    if (dragged) { dragged = false; return; }
+    var g = e.target.closest('.g'), row = e.target.closest('.row');
+    if (g) pick(g);
+    else if (row && picked) place(picked, row);
+  });
+
+  reset.addEventListener('click', function (e) {
+    e.stopPropagation();
+    games.forEach(function (g, i) { homes[i].appendChild(g); });
+    reset.hidden = true;
+    pick(queue.firstElementChild);
+    picked.focus();
+  });
+
+  // Dragging is for a mouse; on a touch screen a drag should keep scrolling the page.
+  demo.addEventListener('pointerdown', function (e) {
+    dragged = false;
+    var g = e.target.closest('.g');
+    if (!g || e.pointerType !== 'mouse' || e.button) return;
+    var x = e.clientX, y = e.clientY, copy = null, over = null;
+    function move(ev) {
+      if (!copy) {
+        if (Math.abs(ev.clientX - x) + Math.abs(ev.clientY - y) < 7) return;
+        pick(g);
+        copy = ghost(g, { left: 0, top: 0, width: g.offsetWidth });
+        g.style.opacity = .3;
+      }
+      copy.style.left = ev.clientX - g.offsetWidth / 2 + 'px';
+      copy.style.top = ev.clientY - g.offsetHeight / 2 + 'px';
+      var el = document.elementFromPoint(ev.clientX, ev.clientY);
+      var next = el && el.closest('#rows .row');
+      if (over && over !== next) over.classList.remove('over');
+      if (next) next.classList.add('over');
+      over = next;
+    }
+    function up(ev) {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', up);
+      if (!copy) return;
+      dragged = true;
+      setTimeout(function () { dragged = false; }, 0);
+      copy.remove();
+      g.style.opacity = '';
+      if (over) {
+        over.classList.remove('over');
+        if (ev.type === 'pointerup') {
+          over.lastElementChild.appendChild(g);
+          reset.hidden = false;
+          pick(queue.firstElementChild);
+        }
+      }
+    }
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+  });
+
+  pick(queue.firstElementChild);
+})();
+</script>
 </body>
 </html>
