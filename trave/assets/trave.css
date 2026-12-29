@@ -41,7 +41,7 @@ a { color: inherit; text-underline-offset: 3px; }
 
 /* The wordmark: the drawn T, then the rest set in Anton. */
 .logo { display: inline-flex; align-items: flex-end; text-decoration: none; font: 25px/1 Anton, Impact, sans-serif; }
-.logo svg { height: 46px; width: auto; margin-right: -11px; }
+.logo svg { height: 46px; width: auto; margin-right: -14px; }
 .logo span { padding-bottom: 5px; }
 
 /* Same as the app's primary Button. */

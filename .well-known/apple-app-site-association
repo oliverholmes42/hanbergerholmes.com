@@ -11,6 +11,12 @@
           },
           {
             "/": "/trave/add/"
+          },
+          {
+            "/": "/trave/game"
+          },
+          {
+            "/": "/trave/game/"
           }
         ]
       }
